@@ -16,7 +16,8 @@ namespace BaseFlux {
     double gGameTime  = 0.0;
     Uint32 gFPS = 60;
 
-    const  double UpdateAccuValue = 0.015; // 1.0 / 30.0;
+    // const  double UpdateAccuValue = 0.015; // 1.0 / 30.0;
+    const  double UpdateAccuValue = 1.0 / 60.0;
 
     double getFrameTime() { return gFrameTime;}
     double getGameTime() { return gGameTime;}
@@ -190,8 +191,10 @@ namespace BaseFlux {
         bool usingImGui = mImGuiIO != nullptr;
 
         Uint64 startTick = SDL_GetPerformanceCounter();
-        // gFrameTime = (double)(startTick - mLastTick) / (double)mPerformanceFrequency;
-        // if (gFrameTime > 0.25) gFrameTime = 0.016;
+        gFrameTime = (double)(startTick - mLastTick) / (double)mPerformanceFrequency;
+        if (gFrameTime > 0.25) gFrameTime = 0.25;
+        mLastTick = startTick;
+
 
         SDL_Event event;
         while (SDL_PollEvent(&event)) {
@@ -205,6 +208,30 @@ namespace BaseFlux {
             }
             if (OnEvent) OnEvent(event);
         }
+
+        gGameTime += gFrameTime;
+        static double accumulator = 0.0;
+        accumulator += gFrameTime;
+        while (accumulator >= UpdateAccuValue) {
+            if (OnUpdate) {
+                OnUpdate(UpdateAccuValue);
+            }
+            accumulator -= UpdateAccuValue;
+        }
+
+
+        static double lFpsTimer = 0;
+        static Uint32 lFrameCounter = 0;
+        lFpsTimer += gFrameTime;
+        lFrameCounter++;
+
+        if (lFpsTimer >= 1.0) {
+            gFPS = lFrameCounter;
+            lFrameCounter = 0;
+            lFpsTimer -= 1.0;
+        }
+
+
 
         if (usingImGui) {
             ImGui_ImplSDLRenderer3_NewFrame();
@@ -232,46 +259,17 @@ namespace BaseFlux {
         SDL_RenderPresent(mRenderer);
 
 
-
         if (getSettings().FpsLimit > 0.0) {
-            double frameLimit = 1.0 / getSettings().FpsLimit;
+            double targetFrameTime = 1.0 / getSettings().FpsLimit;
+            Uint64 workEnd = SDL_GetPerformanceCounter();
+            double workTime = static_cast<double>(workEnd - startTick) / mPerformanceFrequency;
 
-            mLastTick = SDL_GetPerformanceCounter();
-            gFrameTime = (double)(mLastTick - startTick) / (double)mPerformanceFrequency;
-
-            if (gFrameTime < frameLimit) {
-                double sleepTimeMs = ((frameLimit - gFrameTime) * 1000.0);
-                if (sleepTimeMs > 0.0) {
-                    SDL_Delay((Uint32)sleepTimeMs);
-                }
+            if (workTime < targetFrameTime) {
+                Uint64 delayNs = static_cast<Uint64>((targetFrameTime - workTime) * 1e9);
+                SDL_DelayPrecise(delayNs); // SDL3 präzises Warten!
             }
         }
 
-        mLastTick = SDL_GetPerformanceCounter();
-        gFrameTime = (double)(mLastTick - startTick) / (double)mPerformanceFrequency;
-
-        gGameTime += gFrameTime;
-
-        // still jitter!
-        static double accumulator = 0.0;
-        accumulator += gFrameTime;
-        if (accumulator >= UpdateAccuValue) {
-            if (OnUpdate) OnUpdate(accumulator);
-            accumulator = 0.0;
-            // if (OnUpdate) OnUpdate(UpdateAccuValue);
-            // accumulator -= UpdateAccuValue;
-        }
-
-        static double lFpsTimer = 0;
-        static Uint32 lFrameCounter = 0;
-        lFpsTimer += gFrameTime;
-        lFrameCounter++;
-
-        if (lFpsTimer >= 1.0) {
-            gFPS = lFrameCounter;
-            lFrameCounter = 0;
-            lFpsTimer -= 1.0;
-        }
     }
 
     // void Main::IterateFrame() {

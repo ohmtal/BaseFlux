@@ -59,6 +59,10 @@ namespace BaseFlux {
         SDL_RenderGeometry(renderer, NULL, vertices, 4, indices, 6);
     }
 
+    void DrawLineThick(SDL_Renderer *renderer, const SDL_FPoint& p1, const SDL_FPoint& p2 , float thickness, const SDL_Color& color) {
+        DrawLineThick(renderer, p1.x, p1.y, p2.x, p2.y, thickness, color);
+    }
+
 
 
     void DrawRect(SDL_Renderer *renderer,const  SDL_FRect& rect , const SDL_Color& color, bool fill) {
