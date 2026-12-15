@@ -4,12 +4,16 @@
 #define BASEFLUX_USE_MA
 
 #ifdef BASEFLUX_USE_MA
-    #undef STB_VORBIS_HEADER_ONLY
+    #define STB_VORBIS_HEADER_ONLY
     #include "lib/stb/stb_vorbis.c"
 
     #define MA_NO_DEVICE_IO
     #define MINIAUDIO_IMPLEMENTATION
     #include "lib/miniaudio/miniaudio.h"
+
+    #undef STB_VORBIS_HEADER_ONLY
+    #include "lib/stb/stb_vorbis.c"
+
 #endif
 
 

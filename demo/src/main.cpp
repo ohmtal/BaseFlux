@@ -108,18 +108,16 @@ namespace BaseFluxDemo {
         ~Demo() = default;
 
         bool init() {
-            mBaseFlux.getSettings() = {
-                .WindowMaximized = true,
-                .Company = "The Company",
-                .Caption = "BaseFlux Demo",
+            mBaseFlux.getSettings().WindowMaximized = true;
+            mBaseFlux.getSettings().Company = "The Company";
+                mBaseFlux.getSettings().Caption = "BaseFlux Demo";
                 // IconFilename is append to .AssetsPath
-                .IconFilename = "icon.bmp",
+                mBaseFlux.getSettings().IconFilename = "icon.bmp";
                 // IniFileName : you may also use something like: "pref:/appgui.ini"
                 //               where pref:/ is replaced with your prefs path build be
                 //               Company and Caption
                 //               If empty no ini file is written
-                .IniFileName = "BaseFluxDemo.ini",
-            };
+                mBaseFlux.getSettings().IniFileName = "BaseFluxDemo.ini";
 
             if ( !mBaseFlux.InitSDL() ) return false;
             mBaseFlux.initImGui();
