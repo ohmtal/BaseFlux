@@ -75,6 +75,7 @@ namespace BaseFlux {
     }
 
 
+    // -------------------------------------------------------------------------
     void DrawDebugText( SDL_Renderer *renderer,
                         float x, float y, const char* text,
                        float scale /*= 1.f*/, const SDL_Color& color /*= {100,100,100,255}*/,
@@ -98,7 +99,18 @@ namespace BaseFlux {
         SDL_SetRenderDrawColor(renderer, oldColor.r, oldColor.g, oldColor.b, oldColor.a);
 
     }
-
+    // -------------------------------------------------------------------------
+    extern Uint32 getFPS();
+    void DrawFPS(SDL_Renderer *renderer, float x, float y, float scale) {
+        Uint32 fps =  BaseFlux::getFPS();
+        char buffer[64];
+        SDL_snprintf(buffer,64,"%u FPS",fps);
+        SDL_Color color = { 0, 228, 48, 255 };
+        if (fps < 15) color = { 230, 41, 55, 255 } ;
+        else if (fps < 30) color = { 255, 161, 0, 255 };
+        DrawDebugText(renderer,x,y,buffer,scale, color, true,{ 60,60,60,255});
+    }
+    // -------------------------------------------------------------------------
     void DrawCircle(SDL_Renderer *renderer, float radius, const SDL_FPoint& pos, const SDL_Color& color, bool fill) {
         if (!renderer || radius <= 0) return;
 

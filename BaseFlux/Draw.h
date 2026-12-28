@@ -27,6 +27,9 @@ namespace BaseFlux {
                         float x, float y, const char* text,
                         float scale = 1.f, const SDL_Color& color = {100,100,100,255},
                         bool doShadow = false, const SDL_Color& shadowColor = { 60,60,60,255});
+
+    void DrawFPS(SDL_Renderer *renderer, float x, float y, float scale = 1.f);
+
     void DrawCircle(SDL_Renderer *renderer, float radius, const SDL_FPoint& pos, const SDL_Color& color, bool fill);
     void DrawArc(SDL_Renderer *renderer, float radius, float startRad, float endRad, const SDL_FPoint& pos, const SDL_Color& color, bool fill);
     void DrawDonut(SDL_Renderer *renderer, float innerRadius, float outerRadius, const SDL_FPoint& pos, const SDL_Color& color, bool fill);
